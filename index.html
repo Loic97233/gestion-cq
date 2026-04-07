@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Département Contrôle Qualité</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ====================================================
+     BARRE DE NAVIGATION
+     ==================================================== -->
+<nav id="app-nav">
+  <div class="brand"><img src="logo.png" alt="Logo CQ" style="height:32px;width:32px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:.4rem"> Dépt. <span>Contrôle Qualité</span></div>
+  <div class="nav-links">
+    <button class="nav-btn" onclick="App.nav('home')">Accueil</button>
+    <button class="nav-btn" onclick="App.nav('membre-form')">Nouveau membre</button>
+    <button class="nav-btn" onclick="App.nav('prospect-form')">Prospect</button>
+    <button class="nav-btn" id="nav-admin-link" onclick="App.nav('dashboard')">Admin</button>
+    <button class="nav-btn" id="nav-logout" onclick="App.logout()">Déconnexion</button>
+    <button class="nav-btn" id="nav-login-btn" onclick="App.nav('login')">🔒 Admin</button>
+  </div>
+</nav>
+
+<!-- Toast notification -->
+<div id="toast"></div>
+
+<!-- ====================================================
+     PAGE : ACCUEIL
+     ==================================================== -->
+<div id="page-home" class="page">
+  <div class="container">
+    <div class="home-hero">
+      <div class="logo"><img src="logo.png" alt="Logo CQ" style="width:56px;height:56px;object-fit:cover;border-radius:50%"></div>
+      <h1>Département Contrôle Qualité</h1>
+      <p>Gestion des membres, prospects et recrutement</p>
+    </div>
+    <div class="home-cards">
+      <div class="home-card" onclick="App.nav('membre-form')">
+        <div class="icon">📋</div>
+        <h3>Nouveau membre</h3>
+        <p>Formulaire d'inscription pour les nouveaux arrivants dans le département</p>
+      </div>
+      <div class="home-card" onclick="App.nav('prospect-form')">
+        <div class="icon">🤝</div>
+        <h3>Fiche prospect</h3>
+        <p>Enregistrer un contact lors des sessions de recrutement mensuel</p>
+      </div>
+      <div class="home-card" onclick="App.nav('login')">
+        <div class="icon">🔐</div>
+        <h3>Espace admin</h3>
+        <p>Accès réservé — tableau de bord, gestion des membres et objectifs</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====================================================
+     PAGE : FORMULAIRE NOUVEAU MEMBRE
+     ==================================================== -->
+<div id="page-membre-form" class="page">
+  <div class="container">
+    <div class="form-header">
+      <h2>📋 Formulaire d'intégration</h2>
+      <p>Bienvenue ! Veuillez remplir vos informations pour rejoindre le département.</p>
+    </div>
+    <div id="membre-form-alert"></div>
+    <form id="membre-form" novalidate>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nom <span class="req">*</span></label>
+          <input type="text" name="nom" placeholder="DUPONT" required autocomplete="family-name">
+        </div>
+        <div class="form-group">
+          <label>Prénom <span class="req">*</span></label>
+          <input type="text" name="prenom" placeholder="Jean" required autocomplete="given-name">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Adresse complète <span class="req">*</span></label>
+        <input type="text" name="adresse" placeholder="12 rue des Lilas, 75001 Paris" required autocomplete="street-address">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Numéro de téléphone <span class="req">*</span></label>
+          <input type="tel" name="telephone" placeholder="06 12 34 56 78" required autocomplete="tel">
+        </div>
+        <div class="form-group">
+          <label>Adresse email <span class="req">*</span></label>
+          <input type="email" name="email" placeholder="jean@email.com" required autocomplete="email">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Métier / Profession <span class="req">*</span></label>
+        <input type="text" name="metier" placeholder="Ingénieur, Enseignant…" required>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Date d'intégration <span class="req">*</span></label>
+          <input type="date" name="dateIntegration" required>
+        </div>
+        <div class="form-group">
+          <label>Date de naissance <span class="req">*</span></label>
+          <input type="date" name="dateNaissance" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Pôle affecté <span class="req">*</span></label>
+        <select name="pole" required id="membre-pole-select">
+          <option value="">— Choisir un pôle —</option>
+        </select>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" id="membre-submit-btn">
+          Enregistrer ma fiche
+        </button>
+        <button type="button" class="btn btn-ghost" onclick="App.nav('home')">Retour</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ====================================================
+     PAGE : FORMULAIRE PROSPECT
+     ==================================================== -->
+<div id="page-prospect-form" class="page">
+  <div class="container">
+    <div class="form-header">
+      <h2>🤝 Fiche prospect</h2>
+      <p>Session de recrutement — saisie d'un nouveau contact</p>
+    </div>
+    <div id="prospect-form-alert"></div>
+    <form id="prospect-form" novalidate>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nom <span class="req">*</span></label>
+          <input type="text" name="nom" required placeholder="DUPONT">
+        </div>
+        <div class="form-group">
+          <label>Prénom <span class="req">*</span></label>
+          <input type="text" name="prenom" required placeholder="Marie">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Téléphone <span class="req">*</span></label>
+          <input type="tel" name="telephone" required placeholder="06 12 34 56 78">
+        </div>
+        <div class="form-group">
+          <label>Date de prise de contact <span class="req">*</span></label>
+          <input type="date" name="dateContact" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Parcours spirituel <span class="req">*</span></label>
+        <select name="parcoursSpirituel" required id="parcours-select">
+          <option value="">— Choisir —</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Sert déjà dans un département ?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="sertDepartement" value="Non" checked> Non</label>
+          <label><input type="radio" name="sertDepartement" value="Oui"> Oui</label>
+        </div>
+        <div id="dept-actuel-field" class="conditional-field">
+          <label>Quel département ?</label>
+          <input type="text" name="departementActuel" placeholder="Nom du département">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Fréquente l'église depuis <span class="req">*</span></label>
+        <input type="text" name="frequenteSince" required placeholder="ex : 2 ans, depuis 2020…">
+      </div>
+      <div class="form-group">
+        <label>Intéressé par le département ?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="interesse" value="Non" checked> Non</label>
+          <label><input type="radio" name="interesse" value="Oui"> Oui</label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Souhaite un RDV avec la responsable ?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="rdvSouhaite" value="Non" checked> Non</label>
+          <label><input type="radio" name="rdvSouhaite" value="Oui"> Oui</label>
+        </div>
+        <div id="rdv-field" class="conditional-field">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Date du RDV</label>
+              <input type="date" name="dateRdv">
+            </div>
+            <div class="form-group">
+              <label>Heure du RDV</label>
+              <input type="time" name="heureRdv">
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" id="prospect-submit-btn">
+          Enregistrer le prospect
+        </button>
+        <button type="button" class="btn btn-ghost" onclick="App.nav('home')">Retour</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ====================================================
+     PAGE : LOGIN ADMIN
+     ==================================================== -->
+<div id="page-login" class="page">
+  <div class="login-wrap">
+    <div class="login-box">
+      <div class="lock-icon">🔐</div>
+      <h2>Espace Administration</h2>
+      <p>Accès réservé à la responsable du département</p>
+      <div id="login-alert"></div>
+      <form id="login-form" novalidate>
+        <div class="form-group">
+          <label>Mot de passe</label>
+          <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password">
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary btn-block" id="login-btn">Se connecter</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ====================================================
+     PAGE : DASHBOARD
+     ==================================================== -->
+<div id="page-dashboard" class="page">
+  <div class="container-wide">
+    <div class="table-header" style="margin-bottom:1.5rem">
+      <h2>📊 Tableau de bord</h2>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+        <button class="btn btn-secondary btn-sm" onclick="Admin.loadDashboard()">🔄 Actualiser</button>
+        <button class="btn btn-primary btn-sm" onclick="App.nav('membres')">👥 Membres</button>
+        <button class="btn btn-primary btn-sm" onclick="App.nav('prospects')">🤝 Prospects</button>
+        <button class="btn btn-primary btn-sm" onclick="App.nav('objectifs')">🎯 Objectifs</button>
+      </div>
+    </div>
+    <div id="dashboard-content"><div class="spinner-page"></div></div>
+  </div>
+</div>
+
+<!-- ====================================================
+     PAGE : LISTE MEMBRES
+     ==================================================== -->
+<div id="page-membres" class="page">
+  <div class="container-wide">
+    <div class="table-header">
+      <h2>👥 Membres du département</h2>
+      <div class="search-bar">
+        <input type="text" id="membres-search" placeholder="🔍 Rechercher…" oninput="Admin.filterMembres()">
+        <select id="membres-pole-filter" onchange="Admin.filterMembres()">
+          <option value="">Tous les pôles</option>
+        </select>
+        <button class="btn btn-secondary btn-sm" onclick="Admin.loadMembres()">🔄</button>
+      </div>
+    </div>
+    <div id="membres-content"><div class="spinner-page"></div></div>
+  </div>
+</div>
+
+<!-- ====================================================
+     PAGE : PROSPECTS
+     ==================================================== -->
+<div id="page-prospects" class="page">
+  <div class="container-wide">
+    <div class="table-header">
+      <h2>🤝 Prospects</h2>
+      <div class="search-bar">
+        <input type="text" id="prospects-search" placeholder="🔍 Rechercher…" oninput="Admin.filterProspects()">
+        <button class="btn btn-secondary btn-sm" onclick="Admin.loadProspects()">🔄</button>
+      </div>
+    </div>
+    <div id="prospects-content"><div class="spinner-page"></div></div>
+  </div>
+</div>
+
+<!-- ====================================================
+     PAGE : OBJECTIFS
+     ==================================================== -->
+<div id="page-objectifs" class="page">
+  <div class="container">
+    <div class="table-header" style="margin-bottom:1.5rem">
+      <h2>🎯 Objectifs de recrutement</h2>
+      <button class="btn btn-secondary btn-sm" onclick="Admin.loadObjectifs()">🔄</button>
+    </div>
+    <div id="objectifs-content"><div class="spinner-page"></div></div>
+  </div>
+</div>
+
+<!-- ====================================================
+     MODAL ÉDITION MEMBRE
+     ==================================================== -->
+<div id="modal-membre" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>✏️ Modifier le membre</h3>
+      <button class="modal-close" onclick="App.closeModal('modal-membre')">×</button>
+    </div>
+    <form id="edit-membre-form">
+      <input type="hidden" name="id">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nom</label>
+          <input type="text" name="nom">
+        </div>
+        <div class="form-group">
+          <label>Prénom</label>
+          <input type="text" name="prenom">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Adresse</label>
+        <input type="text" name="adresse">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Téléphone</label>
+          <input type="tel" name="telephone">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" name="email">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Métier</label>
+        <input type="text" name="metier">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Date d'intégration</label>
+          <input type="date" name="dateIntegration">
+        </div>
+        <div class="form-group">
+          <label>Date de naissance</label>
+          <input type="date" name="dateNaissance">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Pôle</label>
+        <select name="pole" id="edit-pole-select"></select>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Enregistrer</button>
+        <button type="button" class="btn btn-ghost" onclick="App.closeModal('modal-membre')">Annuler</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ====================================================
+     MODAL ÉDITION PROSPECT
+     ==================================================== -->
+<div id="modal-prospect" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>✏️ Modifier le prospect</h3>
+      <button class="modal-close" onclick="App.closeModal('modal-prospect')">×</button>
+    </div>
+    <form id="edit-prospect-form">
+      <input type="hidden" name="id">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nom</label>
+          <input type="text" name="nom">
+        </div>
+        <div class="form-group">
+          <label>Prénom</label>
+          <input type="text" name="prenom">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Téléphone</label>
+          <input type="tel" name="telephone">
+        </div>
+        <div class="form-group">
+          <label>Date de contact</label>
+          <input type="date" name="dateContact">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Parcours spirituel</label>
+        <select name="parcoursSpirituel" id="edit-parcours-select"></select>
+      </div>
+      <div class="form-group">
+        <label>Sert dans un département</label>
+        <div class="radio-group">
+          <label><input type="radio" name="sertDepartement" value="Non"> Non</label>
+          <label><input type="radio" name="sertDepartement" value="Oui"> Oui</label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Département actuel</label>
+        <input type="text" name="departementActuel">
+      </div>
+      <div class="form-group">
+        <label>Fréquente depuis</label>
+        <input type="text" name="frequenteSince">
+      </div>
+      <div class="form-group">
+        <label>Intéressé</label>
+        <div class="radio-group">
+          <label><input type="radio" name="interesse" value="Non"> Non</label>
+          <label><input type="radio" name="interesse" value="Oui"> Oui</label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>RDV souhaité</label>
+        <div class="radio-group">
+          <label><input type="radio" name="rdvSouhaite" value="Non"> Non</label>
+          <label><input type="radio" name="rdvSouhaite" value="Oui"> Oui</label>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Date RDV</label>
+          <input type="date" name="dateRdv">
+        </div>
+        <div class="form-group">
+          <label>Heure RDV</label>
+          <input type="time" name="heureRdv">
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Enregistrer</button>
+        <button type="button" class="btn btn-ghost" onclick="App.closeModal('modal-prospect')">Annuler</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ====================================================
+     SCRIPTS
+     ==================================================== -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
